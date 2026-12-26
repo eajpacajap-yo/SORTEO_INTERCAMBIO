@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intercambio Familiar de Fin de Año 🎁</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuentes de Google -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <!-- Iconos Phosphor / Lucide via SVG inline o CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti para la celebración -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            vino: {
+              50: '#fdf2f4',
+              100: '#fce7eb',
+              600: '#9e1c34',
+              700: '#801328',
+              800: '#681122',
+              900: '#4a0c18',
+            },
+            pino: {
+              600: '#1f5e42',
+              700: '#174933',
+              800: '#123827',
+            },
+            dorado: {
+              100: '#fbf5e3',
+              200: '#f5e6b8',
+              400: '#e2bd5d',
+              500: '#d4a33b',
+              600: '#b38326',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Fondo sutil festivo */
+    body {
+      background-color: #faf7f2;
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(128, 19, 40, 0.06) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(212, 163, 59, 0.09) 0px, transparent 50%),
+        radial-gradient(at 50% 100%, rgba(23, 73, 51, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    /* Animaciones suaves */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes pulse-gold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 163, 59, 0.5); }
+      50% { box-shadow: 0 0 0 12px rgba(212, 163, 59, 0); }
+    }
+    .animate-pulse-gold {
+      animation: pulse-gold 2s infinite;
+    }
+
+    @keyframes revealCard {
+      0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-reveal {
+      animation: revealCard 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .gold-gradient {
+      background: linear-gradient(135deg, #fffdf5 0%, #f8ebd0 50%, #e9cd83 100%);
+    }
+
+    .wine-gradient {
+      background: linear-gradient(135deg, #801328 0%, #5c0d1c 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased flex flex-col">
+
+  <!-- Contenedor principal -->
+  <div class="flex-1 w-full max-w-3xl mx-auto px-4 py-8 sm:py-12">
+
+    <!-- ========================================= -->
+    <!-- VISTA 1: MODO ORGANIZADOR                 -->
+    <!-- ========================================= -->
+    <div id="organizer-view" class="hidden space-y-6">
+      
+      <!-- Encabezado -->
+      <header class="text-center space-y-3 mb-8">
+        <div class="inline-flex items-center justify-center w-16 h-16 rounded-full wine-gradient text-dorado-200 shadow-lg mb-2 animate-float">
+          <i data-lucide="gift" class="w-8 h-8"></i>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-vino-800 tracking-tight">
+          Intercambio Familiar
+        </h1>
+        <p class="text-slate-600 text-sm sm:text-base max-w-lg mx-auto">
+          Organiza el sorteo de fin de año en segundos. <strong>Sin correos ni registros</strong>: cada familiar recibe un enlace secreto directo en su WhatsApp.
+        </p>
+      </header>
+
+      <!-- Sección de agregar participantes (visible cuando aún no se sortea) -->
+      <section id="setup-section" class="space-y-6">
+        
+        <!-- Tarjeta de formulario -->
+        <div class="bg-white rounded-3xl shadow-sm border border-dorado-200/70 p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-serif text-xl font-bold text-pino-800 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-5 h-5 text-dorado-600"></i>
+              Agregar Participantes
+            </h2>
+            <button id="toggle-bulk-btn" type="button" class="text-xs sm:text-sm font-medium text-vino-700 hover:text-vino-900 underline underline-offset-4 transition">
+              Agregar varios a la vez
+            </button>
+          </div>
+
+          <!-- Formulario Individual -->
+          <form id="add-participant-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+            <div class="sm:col-span-5">
+              <label for="input-name" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">Nombre *</label>
+              <input 
+                type="text" 
+                id="input-name" 
+                placeholder="Ej. María López" 
+                required
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-vino-600 focus:ring-2 focus:ring-vino-600/20 outline-none transition text-sm"
+              />
+            </div>
+            <div class="sm:col-span-4">
+              <label for="input-phone" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1">WhatsApp <span class="text-slate-400 font-normal lowercase">(opcional)</span></label>
+              <input 
+                type="tel" 
+                id="input-phone" 
+                placeholder="Ej. +502 1234 5678"
+                class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-vino-600 focus:ring-2 focus:ring-vino-600/20 outline-none transition text-sm"
+              />
+            </div>
+            <div class="sm:col-span-3 flex items-end">
+              <button 
+                type="submit" 
+                class="w-full py-3 px-4 rounded-xl bg-pino-700 hover:bg-pino-800 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2 cursor-pointer"
+              >
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Agregar
+              </button>
+            </div>
+          </form>
+
+          <!-- Formulario Múltiple (oculto por defecto) -->
+          <div id="bulk-add-container" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3">
+            <label for="bulk-names" class="block text-xs font-semibold text-slate-600 uppercase tracking-wider">
+              Pega varios nombres (uno por línea o separados por coma)
+            </label>
+            <textarea 
+              id="bulk-names" 
+              rows="3" 
+              placeholder="Ana García&#10;Carlos Pérez&#10;Tía Marta&#10;Abuelo José"
+              class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:border-vino-600 focus:ring-2 focus:ring-vino-600/20 outline-none transition text-sm"
+            ></textarea>
+            <div class="flex justify-end gap-2">
+              <button id="cancel-bulk-btn" type="button" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+                Cancelar
+              </button>
+              <button id="confirm-bulk-btn" type="button" class="px-4 py-2 rounded-xl bg-dorado-500 hover:bg-dorado-600 text-white text-sm font-semibold shadow-sm transition">
+                Agregar lista
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Lista de Participantes -->
+        <div class="bg-white rounded-3xl shadow-sm border border-dorado-200/70 p-5 sm:p-7">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="font-serif text-xl font-bold text-pino-800 flex items-center gap-2">
+              <i data-lucide="users" class="w-5 h-5 text-dorado-600"></i>
+              Participantes
+              <span id="participant-count" class="ml-1 inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-vino-50 text-vino-800">0</span>
+            </h2>
+            <button id="clear-all-btn" type="button" class="hidden text-xs font-medium text-slate-400 hover:text-vino-700 transition">
+              Limpiar todo
+            </button>
+          </div>
+
+          <div id="participants-empty" class="text-center py-8 px-4 border-2 border-dashed border-slate-200 rounded-2xl">
+            <p class="text-slate-500 text-sm">Aún no hay familiares en la lista.</p>
+            <p class="text-slate-400 text-xs mt-1">Agrega al menos <strong>2 personas</strong> para realizar el sorteo.</p>
+          </div>
+
+          <ul id="participants-list" class="space-y-2.5 hidden"></ul>
+
+          <!-- Botón Realizar Sorteo -->
+          <div class="mt-6 pt-6 border-t border-slate-100">
+            <button 
+              id="draw-btn" 
+              type="button" 
+              disabled
+              class="w-full py-4 px-6 rounded-2xl wine-gradient text-white font-bold text-base sm:text-lg shadow-lg disabled:opacity-40 disabled:cursor-not-allowed hover:brightness-110 active:scale-[0.99] transition flex items-center justify-center gap-3"
+            >
+              <i data-lucide="sparkles" class="w-5 h-5 text-dorado-200"></i>
+              Realizar Sorteo Secreto
+            </button>
+            <p class="text-center text-xs text-slate-400 mt-3 flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5 text-pino-600"></i>
+              Nadie podrá regalarse a sí mismo y los resultados permanecerán ocultos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección de Resultados (visible después de sortear) -->
+      <section id="results-section" class="hidden space-y-6">
+        <div class="bg-pino-800 text-white rounded-3xl p-6 shadow-md relative overflow-hidden">
+          <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-dorado-200 text-xs font-semibold mb-2">
+                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                ¡Sorteo listo y privado!
+              </span>
+              <h2 class="font-serif text-2xl font-bold">Envía los enlaces secretos</h2>
+              <p class="text-white/80 text-sm mt-1">
+                Los nombres están ocultos para que tú tampoco te arruines la sorpresa. Toca <strong>Enviar por WhatsApp</strong> en cada tarjeta.
+              </p>
+            </div>
+            <button id="new-draw-btn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-medium border border-white/20 transition flex items-center justify-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Nuevo sorteo
+            </button>
+          </div>
+        </div>
+
+        <!-- Progreso de envío -->
+        <div class="flex items-center justify-between px-2 text-sm text-slate-600">
+          <span class="font-medium">Progreso de envíos:</span>
+          <span id="sent-progress" class="font-bold text-pino-700">0 de 0 enviados</span>
+        </div>
+
+        <!-- Lista de tarjetas de enlace por participante -->
+        <div id="results-list" class="grid grid-cols-1 gap-4"></div>
+
+      </section>
+    </div>
+
+
+    <!-- ========================================= -->
+    <!-- VISTA 2: MODO FAMILIAR (#regalo=CODIGO)   -->
+    <!-- ========================================= -->
+    <div id="guest-view" class="hidden min-h-[82vh] flex flex-col items-center justify-center">
+      
+      <!-- Tarjeta Principal Festiva -->
+      <div class="w-full max-w-md bg-white rounded-[2rem] shadow-xl border border-dorado-200 overflow-hidden relative">
+        
+        <!-- Banda superior decorativa -->
+        <div class="h-3 wine-gradient w-full"></div>
+
+        <div class="p-7 sm:p-9 text-center space-y-6">
+          
+          <!-- Icono -->
+          <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-vino-50 text-vino-700 border-2 border-dorado-200 shadow-inner mx-auto animate-float">
+            <i data-lucide="gift" class="w-10 h-10"></i>
+          </div>
+
+          <!-- Saludo -->
+          <div class="space-y-2">
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-dorado-600">
+              Intercambio de Fin de Año
+            </p>
+            <h1 class="font-serif text-3xl sm:text-4xl font-bold text-vino-800 leading-tight">
+              ¡Hola, <span id="guest-name">Familiar</span>!
+            </h1>
+            <p id="guest-subtitle" class="text-slate-600 text-sm sm:text-base pt-1">
+              El sorteo ya se realizó. Toca el botón de abajo para descubrir en secreto a quién te toca regalar este año.
+            </p>
+          </div>
+
+          <!-- Estado ANTES de revelar -->
+          <div id="reveal-button-container" class="pt-2">
+            <button 
+              id="reveal-btn" 
+              type="button" 
+              class="w-full py-4 px-6 rounded-2xl wine-gradient text-dorado-100 font-bold text-lg shadow-lg animate-pulse-gold hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-3 cursor-pointer"
+            >
+              <i data-lucide="sparkles" class="w-5 h-5"></i>
+              Descubrir familiar
+            </button>
+          </div>
+
+          <!-- Estado DESPUÉS de revelar -->
+          <div id="revealed-container" class="hidden pt-2">
+            <div class="gold-gradient border-2 border-dorado-400 rounded-2xl p-6 shadow-md animate-reveal space-y-2">
+              <p class="text-xs font-bold uppercase tracking-widest text-vino-800">
+                Te toca darle regalo a:
+              </p>
+              <p id="target-name" class="font-serif text-3xl sm:text-4xl font-bold text-vino-900 py-2">
+                —
+              </p>
+              <div class="pt-2 border-t border-dorado-400/40 flex items-center justify-center gap-1.5 text-xs font-medium text-pino-800">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                ¡Shhh! Guarda el secreto hasta el intercambio
+              </div>
+            </div>
+          </div>
+
+          <!-- Mensaje de error si el enlace está roto -->
+          <div id="guest-error" class="hidden bg-red-50 border border-red-200 rounded-2xl p-4 text-sm text-red-700">
+            Este enlace parece estar incompleto o dañado. Pídele al organizador que te lo reenvíe.
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Enlace discreto para volver al inicio -->
+      <div class="mt-8 text-center">
+        <button id="go-home-btn" type="button" class="text-xs text-slate-400 hover:text-vino-700 underline underline-offset-4 transition">
+          ¿Quieres organizar tu propio sorteo? Ir al inicio
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="py-5 text-center text-xs text-slate-400">
+    Hecho con cariño para celebrar en familia ✨
+  </footer>
+
+  <!-- Modal Personalizado (reemplaza confirm/alert) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4 animate-reveal">
+      <div class="flex items-center gap-3 text-vino-800">
+        <div class="w-10 h-10 rounded-full bg-vino-50 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="modal-title" class="font-serif text-xl font-bold">Confirmar</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100 transition">
+          Cancelar
+        </button>
+        <button id="modal-confirm" type="button" class="px-4 py-2.5 rounded-xl bg-vino-700 hover:bg-vino-800 text-white text-sm font-semibold shadow-sm transition">
+          Continuar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-4">
+    <div class="bg-slate-900 text-white px-5 py-3 rounded-full shadow-lg text-sm font-medium flex items-center gap-2">
+      <i data-lucide="check" class="w-4 h-4 text-dorado-400"></i>
+      <span id="toast-text">Mensaje</span>
+    </div>
+  </div>
+
+  <script>
+    // ========================================================
+    // UTILIDADES: CODIFICACIÓN UTF-8 <-> BASE64 SEGURA PARA URL
+    // ========================================================
+    function encodeSecret(dataObj) {
+      const jsonStr = JSON.stringify(dataObj);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binaryStr = '';
+      utf8Bytes.forEach(byte => { binaryStr += String.fromCharCode(byte); });
+      return btoa(binaryStr)
+        .replace(/\+/g, '-')
+        .replace(/\//g, '_')
+        .replace(/=+$/, '');
+    }
+
+    function decodeSecret(base64Url) {
+      let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+      while (base64.length % 4) { base64 += '='; }
+      const binaryStr = atob(base64);
+      const bytes = new Uint8Array(binaryStr.length);
+      for (let i = 0; i < binaryStr.length; i++) {
+        bytes[i] = binaryStr.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      return JSON.parse(jsonStr);
+    }
+
+    // ========================================================
+    // UTILIDADES: UI (TOAST Y MODAL)
+    // ========================================================
+    let toastTimer = null;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2800);
+    }
+
+    function showConfirmModal(title, message, confirmText = 'Confirmar') {
+      return new Promise(resolve => {
+        const modal = document.getElementById('custom-modal');
+        document.getElementById('modal-title').textContent = title;
+        document.getElementById('modal-message').textContent = message;
+        const confirmBtn = document.getElementById('modal-confirm');
+        const cancelBtn = document.getElementById('modal-cancel');
+        confirmBtn.textContent = confirmText;
+
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          confirmBtn.onclick = null;
+          cancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        confirmBtn.onclick = () => cleanup(true);
+        cancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    function copyTextToClipboard(text) {
+      const textArea = document.createElement('textarea');
+      textArea.value = text;
+      textArea.style.position = 'fixed';
+      textArea.style.opacity = '0';
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      try {
+        document.execCommand('copy');
+        showToast('¡Enlace secreto copiado!');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente');
+      }
+      document.body.removeChild(textArea);
+    }
+
+    // ========================================================
+    // ALGORITMO DE SORTEO (DERANGEMENT: nadie se saca a sí mismo)
+    // ========================================================
+    function generateDerangement(items) {
+      const n = items.length;
+      let receivers = items.map((_, i) => i);
+      let valid = false;
+
+      // Fisher-Yates shuffle hasta asegurar que ningún índice coincida con su posición
+      let attempts = 0;
+      while (!valid && attempts < 1000) {
+        attempts++;
+        for (let i = n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [receivers[i], receivers[j]] = [receivers[j], receivers[i]];
+        }
+        valid = receivers.every((val, idx) => val !== idx);
+      }
+
+      // Respaldo garantizado (rotación circular aleatoria si se excedieran intentos)
+      if (!valid) {
+        const shift = 1 + Math.floor(Math.random() * (n - 1));
+        receivers = items.map((_, i) => (i + shift) % n);
+      }
+
+      return items.map((giver, idx) => ({
+        giver: giver.name,
+        phone: giver.phone || '',
+        code: encodeSecret({ g: giver.name, t: items[receivers[idx]].name }),
+        sent: false
+      }));
+    }
+
+    // ========================================================
+    // ESTADO DE LA APLICACIÓN (localStorage)
+    // ========================================================
+    const STORAGE_KEY = 'intercambio_familiar_state_v1';
+    let state = {
+      participants: [],
+      results: null // null cuando aún no se sortea; array de resultados después de sortear
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.participants)) state.participants = parsed.participants;
+          if (Array.isArray(parsed.results)) state.results = parsed.results;
+        }
+      } catch (e) {
+        console.warn('No se pudo cargar el estado guardado', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('No se pudo guardar el estado', e);
+      }
+    }
+
+    // ========================================================
+    // RENDERIZADO: MODO ORGANIZADOR
+    // ========================================================
+    function getBaseUrl() {
+      return window.location.href.split('#')[0];
+    }
+
+    function renderOrganizer() {
+      document.getElementById('guest-view').classList.add('hidden');
+      document.getElementById('organizer-view').classList.remove('hidden');
+
+      const setupSection = document.getElementById('setup-section');
+      const resultsSection = document.getElementById('results-section');
+
+      if (state.results && state.results.length > 0) {
+        setupSection.classList.add('hidden');
+        resultsSection.classList.remove('hidden');
+        renderResultsList();
+      } else {
+        setupSection.classList.remove('hidden');
+        resultsSection.classList.add('hidden');
+        renderParticipantsList();
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderParticipantsList() {
+      const list = document.getElementById('participants-list');
+      const empty = document.getElementById('participants-empty');
+      const count = document.getElementById('participant-count');
+      const drawBtn = document.getElementById('draw-btn');
+      const clearBtn = document.getElementById('clear-all-btn');
+
+      count.textContent = state.participants.length;
+      drawBtn.disabled = state.participants.length < 2;
+
+      if (state.participants.length === 0) {
+        empty.classList.remove('hidden');
+        list.classList.add('hidden');
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      list.classList.remove('hidden');
+      clearBtn.classList.remove('hidden');
+
+      list.innerHTML = '';
+      state.participants.forEach((p, index) => {
+        const li = document.createElement('li');
+        li.className = 'flex items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-slate-50 border border-slate-100';
+        li.innerHTML = `
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-vino-100 text-vino-800 font-bold text-sm flex items-center justify-center shrink-0">
+              ${p.name.charAt(0).toUpperCase()}
+            </div>
+            <div class="min-w-0">
+              <p class="font-semibold text-sm text-slate-800 truncate">${escapeHtml(p.name)}</p>
+              ${p.phone ? `<p class="text-xs text-slate-500 flex items-center gap-1"><i data-lucide="phone" class="w-3 h-3"></i> ${escapeHtml(p.phone)}</p>` : `<p class="text-xs text-slate-400">Sin número (se enviará sin contacto directo)</p>`}
+            </div>
+          </div>
+          <button type="button" data-index="${index}" class="remove-participant-btn p-2 rounded-xl text-slate-400 hover:text-vino-700 hover:bg-vino-50 transition" title="Eliminar">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        `;
+        list.appendChild(li);
+      });
+
+      list.querySelectorAll('.remove-participant-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index);
+          state.participants.splice(idx, 1);
+          saveState();
+          renderParticipantsList();
+          lucide.createIcons();
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    function renderResultsList() {
+      const container = document.getElementById('results-list');
+      const sentProgress = document.getElementById('sent-progress');
+      const sentCount = state.results.filter(r => r.sent).length;
+      sentProgress.textContent = `${sentCount} de ${state.results.length} enviados`;
+
+      container.innerHTML = '';
+      state.results.forEach((item, index) => {
+        const secretUrl = `${getBaseUrl()}#regalo=${item.code}`;
+        const message = `¡Hola ${item.giver}! 🎁\n\nYa está listo el sorteo de nuestro *Intercambio Familiar de Fin de Año*. ✨\n\nToca tu enlace secreto para descubrir a quién te toca regalar (no lo compartas con nadie):\n${secretUrl}`;
+        
+        const cleanPhone = item.phone.replace(/[^\d]/g, '');
+        const waUrl = cleanPhone 
+          ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`
+          : `https://wa.me/?text=${encodeURIComponent(message)}`;
+
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-3xl p-5 shadow-sm border transition ${item.sent ? 'border-pino-600/40 bg-pino-600/[0.02]' : 'border-dorado-200/80'}`;
+        card.innerHTML = `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-full ${item.sent ? 'bg-pino-700 text-white' : 'bg-vino-100 text-vino-800'} font-bold flex items-center justify-center shrink-0 transition">
+                ${item.sent ? '<i data-lucide="check" class="w-5 h-5"></i>' : escapeHtml(item.giver.charAt(0).toUpperCase())}
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                  ${escapeHtml(item.giver)}
+                  ${item.sent ? '<span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-pino-700/10 text-pino-800">Enviado</span>' : ''}
+                </h3>
+                <p class="text-xs text-slate-400">
+                  ${item.phone ? escapeHtml(item.phone) : 'Elegir contacto en WhatsApp'}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <a 
+                href="${waUrl}" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                data-index="${index}"
+                class="wa-send-btn flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-[#25D366] hover:bg-[#1ebe5d] text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2"
+              >
+                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                Enviar por WhatsApp
+              </a>
+
+              <button 
+                type="button" 
+                data-url="${secretUrl}"
+                class="copy-link-btn px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-sm transition flex items-center justify-center gap-1.5"
+                title="Copiar enlace secreto"
+              >
+                <i data-lucide="copy" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Copiar</span>
+              </button>
+
+              <button 
+                type="button" 
+                data-url="${secretUrl}"
+                data-giver="${escapeHtml(item.giver)}"
+                class="preview-link-btn px-3 py-2.5 rounded-xl border border-slate-200 hover:border-vino-600/40 text-slate-500 hover:text-vino-800 text-sm transition flex items-center justify-center"
+                title="Ver vista previa (contiene spoiler)"
+              >
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+
+      // Eventos de los botones
+      container.querySelectorAll('.wa-send-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.index);
+          state.results[idx].sent = true;
+          saveState();
+          setTimeout(() => renderResultsList(), 150);
+        });
+      });
+
+      container.querySelectorAll('.copy-link-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          copyTextToClipboard(btn.dataset.url);
+        });
+      });
+
+      container.querySelectorAll('.preview-link-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const confirmed = await showConfirmModal(
+            '¡Cuidado con el spoiler!',
+            `Si abres el enlace de ${btn.dataset.giver}, verás a quién le toca regalar. ¿Deseas abrirlo de todos modos?`,
+            'Sí, abrir vista'
+          );
+          if (confirmed) {
+            window.open(btn.dataset.url, '_blank');
+          }
+        });
+      });
+
+      lucide.createIcons();
+    }
+
+    // ========================================================
+    // RENDERIZADO: MODO FAMILIAR
+    // ========================================================
+    function renderGuest(encodedCode) {
+      document.getElementById('organizer-view').classList.add('hidden');
+      document.getElementById('guest-view').classList.remove('hidden');
+
+      const guestNameEl = document.getElementById('guest-name');
+      const targetNameEl = document.getElementById('target-name');
+      const revealBtnContainer = document.getElementById('reveal-button-container');
+      const revealedContainer = document.getElementById('revealed-container');
+      const guestError = document.getElementById('guest-error');
+      const guestSubtitle = document.getElementById('guest-subtitle');
+
+      revealBtnContainer.classList.remove('hidden');
+      revealedContainer.classList.add('hidden');
+      guestError.classList.add('hidden');
+
+      try {
+        const data = decodeSecret(encodedCode);
+        if (!data || !data.g || !data.t) throw new Error('Datos inválidos');
+
+        guestNameEl.textContent = data.g;
+        targetNameEl.textContent = data.t;
+
+        const revealBtn = document.getElementById('reveal-btn');
+        revealBtn.onclick = () => {
+          revealBtnContainer.classList.add('hidden');
+          guestSubtitle.textContent = '¡Qué emoción! Este es tu resultado secreto:';
+          revealedContainer.classList.remove('hidden');
+          launchConfetti();
+        };
+      } catch (err) {
+        guestNameEl.textContent = 'Familiar';
+        revealBtnContainer.classList.add('hidden');
+        guestError.classList.remove('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    function launchConfetti() {
+      if (typeof confetti !== 'function') return;
+      const colors = ['#801328', '#d4a33b', '#174933', '#f5e6b8', '#ffffff'];
+      confetti({
+        particleCount: 90,
+        spread: 75,
+        origin: { y: 0.6 },
+        colors
+      });
+      setTimeout(() => {
+        confetti({
+          particleCount: 45,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors
+        });
+        confetti({
+          particleCount: 45,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors
+        });
+      }, 280);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // ========================================================
+    // ROUTING Y EVENTOS GLOBALES
+    // ========================================================
+    function route() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#regalo=')) {
+        const code = hash.replace('#regalo=', '').trim();
+        renderGuest(code);
+      } else {
+        renderOrganizer();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Formulario agregar participante individual
+      document.getElementById('add-participant-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('input-name');
+        const phoneInput = document.getElementById('input-phone');
+        const name = nameInput.value.trim();
+        const phone = phoneInput.value.trim();
+
+        if (!name) return;
+
+        // Evitar duplicados exactos
+        if (state.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+          showToast('Ese nombre ya está en la lista');
+          return;
+        }
+
+        state.participants.push({ name, phone });
+        saveState();
+        nameInput.value = '';
+        phoneInput.value = '';
+        nameInput.focus();
+        renderParticipantsList();
+      });
+
+      // Agregar varios a la vez
+      const bulkContainer = document.getElementById('bulk-add-container');
+      document.getElementById('toggle-bulk-btn').addEventListener('click', () => {
+        bulkContainer.classList.toggle('hidden');
+      });
+      document.getElementById('cancel-bulk-btn').addEventListener('click', () => {
+        bulkContainer.classList.add('hidden');
+      });
+      document.getElementById('confirm-bulk-btn').addEventListener('click', () => {
+        const text = document.getElementById('bulk-names').value;
+        const names = text.split(/[\n,]+/).map(n => n.trim()).filter(Boolean);
+        let added = 0;
+
+        names.forEach(name => {
+          if (!state.participants.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+            state.participants.push({ name, phone: '' });
+            added++;
+          }
+        });
+
+        if (added > 0) {
+          saveState();
+          document.getElementById('bulk-names').value = '';
+          bulkContainer.classList.add('hidden');
+          renderParticipantsList();
+          showToast(`Se agregaron ${added} participantes`);
+        } else {
+          showToast('No se encontraron nombres nuevos');
+        }
+      });
+
+      // Limpiar lista
+      document.getElementById('clear-all-btn').addEventListener('click', async () => {
+        const confirmed = await showConfirmModal(
+          'Limpiar lista',
+          '¿Seguro que deseas eliminar a todos los participantes?',
+          'Sí, limpiar'
+        );
+        if (confirmed) {
+          state.participants = [];
+          saveState();
+          renderParticipantsList();
+        }
+      });
+
+      // Realizar Sorteo
+      document.getElementById('draw-btn').addEventListener('click', () => {
+        if (state.participants.length < 2) return;
+        state.results = generateDerangement(state.participants);
+        saveState();
+        renderOrganizer();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('¡Sorteo realizado en secreto!');
+      });
+
+      // Nuevo Sorteo
+      document.getElementById('new-draw-btn').addEventListener('click', async () => {
+        const confirmed = await showConfirmModal(
+          '¿Hacer un nuevo sorteo?',
+          'Los enlaces secretos actuales dejarán de coincidir con el nuevo sorteo. Se conservará tu lista de participantes.',
+          'Sí, reiniciar'
+        );
+        if (confirmed) {
+          state.results = null;
+          saveState();
+          renderOrganizer();
+        }
+      });
+
+      // Volver al inicio desde la vista de invitado
+      document.getElementById('go-home-btn').addEventListener('click', () => {
+        window.location.hash = '';
+      });
+
+      // Escuchar cambios en el hash de la URL
+      window.addEventListener('hashchange', route);
+      route();
+    });
+  </script>
+</body>
+</html>
