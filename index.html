@@ -179,12 +179,12 @@
             <i data-lucide="gift" class="w-10 h-10"></i>
           </div>
           <div class="space-y-2">
-            <p class="text-xs font-bold uppercase tracking-[0.2em] text-dorado-600">Intercambio de Fin de Año</p>
+            <p class="text-xs font-bold uppercase tracking-[0.2em] text-dorado-600">Intercambio de regalos de Fin de Año</p>
             <h1 class="font-serif text-3xl sm:text-4xl font-bold text-vino-800 leading-tight">
               ¡Hola, <span id="guest-name">Familiar</span>!
             </h1>
             <p id="guest-subtitle" class="text-slate-600 text-sm sm:text-base pt-1">
-              El sorteo ya se realizó. Toca el botón de abajo para descubrir en secreto a quién te toca regalar este año.
+              El sorteo ya se realizó. Toca el botón de abajo para descubrir a quién te corresponde.
             </p>
           </div>
           <div id="reveal-button-container" class="pt-2">
@@ -199,7 +199,7 @@
               <p id="target-name" class="font-serif text-3xl sm:text-4xl font-bold text-vino-900 py-2">—</p>
               <div class="pt-2 border-t border-dorado-400/40 flex items-center justify-center gap-1.5 text-xs font-medium text-pino-800">
                 <i data-lucide="lock" class="w-3.5 h-3.5"></i>
-                ¡Shhh! Guarda el secreto hasta el intercambio
+                ¡Shhhhh 🤫! Guarda el secreto hasta el intercambio
               </div>
             </div>
           </div>
@@ -207,12 +207,13 @@
             Este enlace parece estar incompleto o dañado. Pídele al organizador que te lo reenvíe.
           </div>
         </div>
-      </div>
-      <div class="mt-8 text-center">
+      </div> 
+       <!-- comentado para una version futura en linea -->
+      <!--div class="mt-8 text-center">
         <button id="go-home-btn" type="button" class="text-xs text-slate-400 hover:text-vino-700 underline underline-offset-4 transition">
           ¿Quieres organizar tu propio sorteo? Ir al inicio
         </button>
-      </div>
+      </div-->
     </div>
   </div>
 
@@ -432,7 +433,7 @@
 
       state.results.forEach((item, index) => {
         const secretUrl = `${getBaseUrl()}#regalo=${item.code}`;
-        const message = `¡Hola ${item.giver}! 🎁\n\nYa está listo el sorteo de nuestro *Intercambio Familiar de Fin de Año*. ✨\n\nToca tu enlace secreto para descubrir a quién te toca regalar:\n${secretUrl}`;
+        const message = `¡Hola ${item.giver}! \n\n Es una bendición que seas parte de nuestra actividad. Ya está listo el sorteo de nuestro "Intercambio de regalos Familiar de Fin de Año". ✨\n\nToca tu enlace secreto para descubrir a quién te toca regalar:\n (Recuerda mantenerlo en secreto, no lo compartas con nadie)\n\n${secretUrl}`;
         const cleanPhone = (item.phone || '').replace(/[^\d]/g, '');
         const waUrl = cleanPhone ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}` : `https://wa.me/?text=${encodeURIComponent(message)}`;
 
@@ -501,7 +502,7 @@
 
         document.getElementById('reveal-btn').onclick = () => {
           revealBtnContainer.classList.add('hidden');
-          guestSubtitle.textContent = '¡Qué emoción! Este es tu resultado secreto:';
+          guestSubtitle.textContent = '¡Qué emoción! Este es tu resultado:';
           revealedContainer.classList.remove('hidden');
           if (typeof confetti === 'function') {
             confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
