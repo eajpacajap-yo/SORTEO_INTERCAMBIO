@@ -245,6 +245,14 @@
   </div>
 
   <script>
+    function safeIcons() {
+      try {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      } catch {}
+    }
+
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
     }
@@ -362,7 +370,7 @@
         document.getElementById('results-section').classList.add('hidden');
         renderParticipantsList();
       }
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderAdminPairings() {
@@ -419,10 +427,10 @@
           state.participants.splice(Number(btn.dataset.index), 1);
           saveState();
           renderParticipantsList();
-          lucide.createIcons();
+          safeIcons();
         });
       });
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderResultsList() {
@@ -476,7 +484,7 @@
       container.querySelectorAll('.copy-link-btn').forEach(btn => {
         btn.addEventListener('click', () => copyTextToClipboard(btn.dataset.url));
       });
-      lucide.createIcons();
+      safeIcons();
     }
 
     function renderGuest(encodedCode) {
@@ -507,13 +515,13 @@
           if (typeof confetti === 'function') {
             confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
           }
-          lucide.createIcons();
+          safeIcons();
         };
       } catch {
         revealBtnContainer.classList.add('hidden');
         guestError.classList.remove('hidden');
       }
-      lucide.createIcons();
+      safeIcons();
     }
 
     function route() {
@@ -583,14 +591,17 @@
       }
     });
 
-    document.getElementById('go-home-btn').addEventListener('click', () => {
-      window.location.hash = '';
-      route();
-    });
+    const goHomeBtn = document.getElementById('go-home-btn');
+    if (goHomeBtn) {
+      goHomeBtn.addEventListener('click', () => {
+        window.location.hash = '';
+        route();
+      });
+    }
 
     window.addEventListener('hashchange', route);
     loadState();
     route();
   </script>
 </body>
-</html> 
+</html>
